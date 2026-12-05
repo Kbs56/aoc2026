@@ -53,13 +53,32 @@ fn read_instructions(mut file: File) -> Result<String> {
     Ok(contents)
 }
 
+fn sort_instructions(instructions: String) -> String {
+    // assign a value to every char from Red
+    // r = 6
+    // v = 5
+    // b = 4
+    // sort from greatest to least
+    // return string in sorted order
+    // rybryb => rrbbyy
+    let mut ranked: Vec<_> = instructions
+        .chars()
+        .filter_map(|ch| color_from_char(ch).map(|color| (ch, Color::Red.distance_to(color))))
+        .collect();
+
+    ranked.sort_by_key(|&(_, distance)| std::cmp::Reverse(distance));
+    ranked.into_iter().map(|(ch, _)| ch).collect::<String>()
+}
+
 pub fn run(file: File) -> Result<()> {
     let instructions = read_instructions(file)?;
+
+    let sorted_instructions = sort_instructions(instructions);
 
     let mut current_color = Color::Red;
     let mut distance_traveled = 0;
 
-    for ch in instructions.chars() {
+    for ch in sorted_instructions.chars() {
         if let Some(color) = color_from_char(ch) {
             distance_traveled += current_color.distance_to(color);
             current_color = color;
