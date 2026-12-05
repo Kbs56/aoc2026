@@ -3,6 +3,8 @@ use std::{
     io::{Read, Result},
 };
 
+use crate::Part;
+
 #[derive(Clone, Copy, Debug)]
 enum Color {
     Red = 0,
@@ -53,7 +55,7 @@ fn read_instructions(mut file: File) -> Result<String> {
     Ok(contents)
 }
 
-fn sort_instructions(instructions: String) -> String {
+fn sort_instructions(instructions: &str) -> String {
     // assign a value to every char from Red
     // r = 6
     // v = 5
@@ -70,21 +72,34 @@ fn sort_instructions(instructions: String) -> String {
     ranked.into_iter().map(|(ch, _)| ch).collect::<String>()
 }
 
-pub fn run(file: File) -> Result<()> {
-    let instructions = read_instructions(file)?;
-
-    let sorted_instructions = sort_instructions(instructions);
-
+fn distance_traveled(instructions: &str) -> usize {
     let mut current_color = Color::Red;
-    let mut distance_traveled = 0;
+    let mut distance = 0;
 
-    for ch in sorted_instructions.chars() {
+    for ch in instructions.chars() {
         if let Some(color) = color_from_char(ch) {
-            distance_traveled += current_color.distance_to(color);
+            distance += current_color.distance_to(color);
             current_color = color;
         }
     }
 
-    println!("{distance_traveled}");
+    distance
+}
+
+fn part1(instructions: &str) -> usize {
+    distance_traveled(instructions)
+}
+
+fn part2(instructions: &str) -> usize {
+    distance_traveled(&sort_instructions(instructions))
+}
+
+pub fn run(file: File, part: Option<Part>) -> Result<()> {
+    let instructions = read_instructions(file)?;
+    let distance = match part {
+        Some(Part::One) => part1(&instructions),
+        Some(Part::Two) | None => part2(&instructions),
+    };
+    println!("{distance}");
     Ok(())
 }

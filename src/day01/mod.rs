@@ -4,7 +4,9 @@ use std::{
     io::{BufRead, BufReader, Result},
 };
 
-pub fn run(file: File) -> Result<()> {
+use crate::Part;
+
+fn rank_counts(file: File) -> Result<Vec<(i32, usize)>> {
     let reader = BufReader::new(file);
     let mut counts = HashMap::new();
 
@@ -16,25 +18,34 @@ pub fn run(file: File) -> Result<()> {
 
     let mut ranked_counts: Vec<_> = counts.into_iter().collect();
     ranked_counts.sort_unstable_by_key(|&(_, count)| std::cmp::Reverse(count));
+    Ok(ranked_counts)
+}
 
-    let top_numbers: Vec<_> = ranked_counts
+fn part1(ranked_counts: &[(i32, usize)]) -> i32 {
+    ranked_counts
         .iter()
         .take(3)
         .map(|&(number, _)| number)
-        .collect();
+        .product()
+}
 
-    let bottom_numbers: Vec<_> = ranked_counts
+fn part2(ranked_counts: &[(i32, usize)]) -> i32 {
+    ranked_counts
         .iter()
         .rev()
         .take(3)
         .map(|&(number, _)| number)
-        .collect();
+        .product()
+}
 
-    let top_result: i32 = top_numbers.iter().product();
-    let bottom_result: i32 = bottom_numbers.iter().product();
-
-    println!("{top_result}");
-    println!("{bottom_result}");
+pub fn run(file: File, part: Option<Part>) -> Result<()> {
+    let ranked_counts = rank_counts(file)?;
+    if matches!(part, Some(Part::One) | None) {
+        println!("{}", part1(&ranked_counts));
+    }
+    if matches!(part, Some(Part::Two) | None) {
+        println!("{}", part2(&ranked_counts));
+    }
 
     Ok(())
 }
