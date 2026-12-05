@@ -23,14 +23,23 @@ fn calculate(file: File) -> Result<()> {
     ranked_counts.sort_unstable_by_key(|&(_, count)| std::cmp::Reverse(count));
 
     let top_numbers: Vec<_> = ranked_counts
-        .into_iter()
+        .iter()
         .take(3)
-        .map(|(number, _)| number)
+        .map(|&(number, _)| number)
         .collect();
 
-    let result: i32 = top_numbers.iter().product();
+    let bottom_numbers: Vec<_> = ranked_counts
+        .iter()
+        .rev()
+        .take(3)
+        .map(|&(number, _)| number)
+        .collect();
 
-    println!("{result}");
+    let top_result: i32 = top_numbers.iter().product();
+    let bottom_result: i32 = bottom_numbers.iter().product();
+
+    println!("{top_result}");
+    println!("{bottom_result}");
 
     Ok(())
 }
