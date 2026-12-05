@@ -1,4 +1,5 @@
 mod day01;
+mod day02;
 
 use std::{env, fs::File, io};
 
@@ -24,6 +25,7 @@ fn main() -> io::Result<()> {
 
     let run: fn(File) -> io::Result<()> = match day {
         1 => day01::run,
+        2 => day02::run,
         _ => {
             return Err(io::Error::new(
                 io::ErrorKind::NotFound,
