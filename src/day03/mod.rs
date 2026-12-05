@@ -46,25 +46,26 @@ fn part2(grid: &[Vec<Cell>]) -> i32 {
             }
         }
     }
+
     let filled: HashSet<_> = corners.iter().copied().collect();
 
     let mut count = 0;
     for (index, &(row, col)) in corners.iter().enumerate() {
         let start = (row, col);
         for &(end_row, end_col) in &corners[index + 1..] {
-            let row_delta = end_row - row;
-            let col_delta = end_col - col;
+            let side_rows = end_row - row;
+            let side_cols = end_col - col;
+            let (turn_rows, turn_cols) = (side_cols, -side_rows);
 
-            // Rotate the side 90 degrees clockwise and add it to both endpoints.
-            let third = (end_row + col_delta, end_col - row_delta);
-            let fourth = (row + col_delta, col - row_delta);
+            let third_corner = (end_row + turn_rows, end_col + turn_cols);
+            let fourth_corner = (row + turn_rows, col + turn_cols);
 
-            // Count the square only from its first corner in row-major order.
-            if start < third
-                && start < fourth
-                && filled.contains(&third)
-                && filled.contains(&fourth)
-            {
+            // Skip if another corner comes before the start in row-major order.
+            if third_corner < start || fourth_corner < start {
+                continue;
+            }
+
+            if filled.contains(&third_corner) && filled.contains(&fourth_corner) {
                 count += 1;
             }
         }
